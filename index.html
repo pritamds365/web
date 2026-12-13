@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pritam Digital Solution – Websites from 0 to 100</title>
+<meta name="description" content="Pritam Digital Solution builds complete websites from idea to launch: design, server, domain, SEO and support.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#080a10;--panel:#10131c;--line:#222840;--text:#eceef6;--muted:#9aa2ba;--accent:#8b9bff;--warm:#ff8a6b}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-padding-top:68px}
+body{background:radial-gradient(900px 500px at 10% -10%,rgba(90,108,255,.18),transparent 70%),radial-gradient(800px 500px at 100% 110%,rgba(255,107,74,.1),transparent 70%),var(--bg);background-attachment:fixed;color:var(--text);font:16px/1.55 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:76px}
+h1,h2,h3{font-family:'Space Grotesk',system-ui,sans-serif;line-height:1.12}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 18px}
+header{position:sticky;top:0;z-index:20;background:rgba(8,10,16,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;height:60px}
+.brand{display:flex;align-items:center;gap:10px;font:700 17px 'Space Grotesk',sans-serif}
+.logo{width:clamp(38px,6vw,48px);height:clamp(38px,6vw,48px);flex:none;border-radius:50%}
+img.logo{object-fit:cover;background:var(--panel)}
+.sn{color:var(--text)}
+.brand{min-width:0}
+.brand .sn{font-size:clamp(19px,5.7vw,32px);font-weight:700;white-space:nowrap;letter-spacing:-.01em;color:#fff}
+.btn{display:inline-flex;justify-content:center;align-items:center;background:var(--accent);color:#0b0e1c;font:500 16px Inter,sans-serif;padding:14px 26px;border-radius:12px;border:0;cursor:pointer;min-height:48px;text-align:center}
+.btn:disabled{opacity:.6;cursor:default}
+.box .btn{min-height:44px;padding:10px 22px}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+.btn.ghost:hover{border-color:var(--accent)}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center;padding-top:72px;padding-bottom:64px}
+.hero h1{font-size:clamp(36px,7vw,68px);letter-spacing:-.03em}
+.grad{background:linear-gradient(90deg,#8b9bff,#ff8a6b);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--muted);font-size:18px;margin:18px 0 28px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.steps{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;display:grid;gap:8px}
+.steps h3{font-size:17px;margin-bottom:6px}
+.steps li{list-style:none;display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:15px}
+.steps li b{font:700 14px 'Space Grotesk',sans-serif;color:var(--accent)}
+.steps li:last-child{border-color:var(--warm)}.steps li:last-child b{color:var(--warm)}
+section{padding:60px 0;border-top:1px solid var(--line)}
+section h2{font-size:clamp(26px,4vw,36px);margin-bottom:24px;text-wrap:balance}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:10px;row-gap:6px}
+.tile span{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:rgba(139,155,255,.12);color:var(--accent)}
+.tile svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tile b{font:500 15px 'Space Grotesk',sans-serif;line-height:1.25}
+.tile p{grid-column:1/-1;color:var(--muted);font-size:13.5px;line-height:1.45}
+.contact{display:grid;grid-template-columns:.8fr 1.2fr;gap:32px}
+.info p{color:var(--muted);margin-bottom:16px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:12px;align-content:start}
+.box form{display:grid;gap:12px}
+.step{color:var(--muted);font-size:14px}
+label{font-size:14px;color:var(--muted);display:grid;gap:6px}
+input,textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:12px;color:var(--text);padding:12px 14px;font:16px Inter,sans-serif;min-height:46px}
+textarea{min-height:96px;resize:none;overflow:hidden;field-sizing:content}
+input:focus,textarea:focus{border-color:var(--accent);outline:none}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.link{background:none;border:0;color:var(--accent);cursor:pointer;font:14px Inter,sans-serif}
+#msg,#rmsg{font-size:14px;min-height:18px}
+#msg a{color:var(--accent);text-decoration:underline}
+footer{border-top:1px solid var(--line);padding:10px 0;text-align:center;color:var(--muted);font-size:14px}
+.sticky{display:none}
+/* clients + reviews */
+.cl,.rgrid{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px;-webkit-overflow-scrolling:touch}
+.cc{flex:0 0 260px;scroll-snap-align:start;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:10px;align-content:start;color:var(--text)}
+.cc:hover{border-color:var(--accent)}
+.cc .rh img{width:36px;height:36px;border-radius:10px;background:var(--bg);flex:none;object-fit:contain;padding:4px}
+.cc small{color:var(--muted);overflow-wrap:anywhere}
+.cc .visit{color:var(--accent);font-size:14px}
+.rc{flex:0 0 280px;scroll-snap-align:start;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:10px;align-content:start}
+.rc p{font-size:15px;line-height:1.55;white-space:pre-line;overflow-wrap:anywhere}
+.rh{display:flex;align-items:center;gap:10px;min-width:0}.rh div{min-width:0}
+.rh b{font:500 15px 'Space Grotesk',sans-serif;display:block;line-height:1.2;overflow-wrap:anywhere}
+.rh small{color:var(--muted);font-size:12.5px}
+.av{width:36px;height:36px;border-radius:50%;flex:none;display:grid;place-items:center;font:700 15px 'Space Grotesk',sans-serif;color:#0b0e1c;background:linear-gradient(135deg,var(--accent),var(--warm))}
+.stars{display:inline-flex;letter-spacing:2px;font-size:16px;line-height:1;white-space:nowrap}
+.stars .on{color:var(--warm)}.stars .off{color:var(--line)}
+.rsum{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:-8px 0 22px}
+.rsum b{font:700 34px 'Space Grotesk',sans-serif;line-height:1}.rsum small{color:var(--muted);font-size:14px}
+.rvbox{max-width:640px;margin-top:28px}.rvbox h3{font-size:20px}
+.rate{display:flex;gap:2px;margin-left:-6px}
+.rate button{background:none;border:0;cursor:pointer;font-size:32px;line-height:1;color:var(--line);min-width:44px;min-height:44px}
+.rate button.on{color:var(--warm)}
+[hidden]{display:none!important}
+/* admin */
+dialog{margin:auto;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:16px;padding:0;width:min(440px,92vw);max-height:90vh}
+dialog::backdrop{background:rgba(0,0,0,.7)}
+.dlg{padding:20px;display:grid;gap:14px}.dlg form,#admbody{display:grid;gap:12px}
+.who{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:14px;word-break:break-all}
+.arow{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--line);padding:8px 0;font-size:14px;word-break:break-all}
+.asec{display:grid;gap:10px}
+.lrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.lrow .btn{flex:1;padding:10px 14px;min-height:44px}
+#lprev{width:64px;height:64px;object-fit:cover;border-radius:50%;background:var(--bg)}
+dialog.full{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;border:0;border-radius:0}
+dialog.full .dlg{max-width:820px;margin:0 auto;padding:0 18px 24px;gap:16px}
+dialog.full .who{position:sticky;top:0;z-index:3;background:var(--panel);margin:0 -18px;padding:16px 18px;border-radius:0;border:0;border-bottom:1px solid var(--line);font-size:18px}
+dialog.full .asec{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:16px}
+dialog.full .asec.wide{grid-column:1/-1}
+dialog.full #admmsg{position:sticky;bottom:0;background:var(--panel);padding:12px 0;color:var(--accent)}
+@media(min-width:760px){dialog.full #admbody{grid-template-columns:1fr 1fr}}
+#adm{--g:#39ff88;background:#010802;color:var(--g);border:1px solid var(--g);border-radius:6px;font-family:ui-monospace,Menlo,Consolas,monospace}
+#adm::backdrop{background:rgba(0,6,2,.9)}
+#adm *{font-family:inherit!important}
+#adm .who,#adm input,#adm textarea{background:rgba(0,20,8,.85);border:1px solid rgba(57,255,136,.4);border-radius:4px;color:var(--g)}
+#adm .asec{border-color:rgba(57,255,136,.4);border-radius:4px}
+#adm input:focus,#adm textarea:focus{border-color:var(--g)}
+#adm label,#adm .step,#adm .link{color:var(--g)}
+#adm .btn{background:transparent;color:var(--g);border:1px solid var(--g);border-radius:4px}
+#adm .btn:hover{background:var(--g);color:#010802}
+#adm #admmsg{background:#010802;color:var(--g)}#adm #admmsg.bad{color:#ff4d5e}
+#adm .stars .on{color:var(--g)}#adm .stars .off{color:rgba(57,255,136,.25)}
+.rrow{border-top:1px solid var(--line);padding:10px 0;display:grid;gap:8px;font-size:14px}
+#adm .rrow{border-color:rgba(57,255,136,.3)}
+.rrow p{white-space:pre-line;overflow-wrap:anywhere}
+.rrow .rtop{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.rrow .lrow .btn{flex:0 0 auto;padding:6px 16px;min-height:38px;font-size:14px}
+/* layouts */
+@media(max-width:820px){
+.hero{grid-template-columns:1fr;gap:32px;padding-top:36px;padding-bottom:44px}
+.hero p{font-size:16px}
+.cta .btn{flex:1}.cta span{flex:1;display:flex}
+.tiles{grid-template-columns:1fr 1fr}
+.contact{grid-template-columns:1fr}
+section{padding:44px 0}
+.sticky{display:block;position:fixed;left:0;right:0;bottom:0;z-index:30;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:rgba(8,10,16,.94);backdrop-filter:blur(10px);border-top:1px solid var(--line)}
+.sticky .btn{width:100%}}
+@media(min-width:600px){body{padding-bottom:0}.sticky{display:none}}
+@media(min-width:1024px){
+.wrap{max-width:1200px;padding:0 40px}
+.bar{height:72px}
+.hero{gap:80px;min-height:calc(100vh - 72px)}
+.hero h1{font-size:clamp(56px,5.6vw,80px)}
+section{padding:96px 0}
+.contact{grid-template-columns:1fr 1fr;gap:80px;align-items:center}
+.box{padding:26px 28px}}
+@media(max-width:600px){.rc{flex-basis:78vw}}
+/* desktop + tablet: center alignment */
+@media(min-width:821px){
+.bar{justify-content:center}
+.hero{grid-template-columns:minmax(0,1fr) minmax(0,420px);justify-content:center;max-width:1040px}
+.hero>div:first-child{text-align:center}
+.cta{justify-content:center}
+section h2{text-align:center}
+.tiles{max-width:1040px;margin:0 auto}
+.cl,.rgrid{justify-content:safe center}
+.rsum{justify-content:center}
+#rempty{text-align:center}
+.rvbox{margin:28px auto 0}
+.contact{grid-template-columns:minmax(0,640px);justify-content:center;gap:20px}
+.info{text-align:center}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap bar">
+  <a href="#top" class="brand" aria-label="Pritam Digital Solution">
+   <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b9bff"/><stop offset="1" stop-color="#ff8a6b"/></linearGradient></defs><circle cx="20" cy="20" r="20" fill="url(#lg)"/><path fill="#080a10" fill-rule="evenodd" d="M13 10h9a6.2 6.2 0 0 1 0 12.4h-4.3V30H13zM17.7 14.4v3.7h3.9a1.85 1.85 0 0 0 0-3.7z"/></svg>
+   <span class="sn">Pritam Digital Solution</span>
+  </a>
+ </div>
+</header>
+
+<main id="top">
+<div class="wrap hero">
+ <div>
+  <h1>Your website, from <span class="grad">0 to 100.</span></h1>
+  <p data-edit="hp">One developer for every layer: design, code, server, domain and SEO. Fast, secure and built to bring you customers.</p>
+  <div class="cta"><span><a class="btn ghost" href="#contact">Start your project</a></span><span><a class="btn ghost" href="#services">Services</a></span></div>
+ </div>
+ <div class="steps">
+  <h3>From idea to live</h3>
+  <li><span>Idea and plan</span><b>0%</b></li>
+  <li><span>Design</span><b>15%</b></li>
+  <li><span>Front-end</span><b>35%</b></li>
+  <li><span>Server and database</span><b>55%</b></li>
+  <li><span>Domain and SSL</span><b>70%</b></li>
+  <li><span>SEO</span><b>85%</b></li>
+  <li><span>Live and support</span><b>100%</b></li>
+ </div>
+</div>
+
+<section id="services">
+ <div class="wrap">
+  <h2 data-edit="sh">Everything your website needs. Nothing left out.</h2>
+  <div class="tiles">
+   <div class="tile"><span><svg viewBox="0 0 24 24"><rect x="2" y="5" width="14" height="10" rx="1.5"/><path d="M6 19h6"/><rect x="17.5" y="8" width="4.5" height="9" rx="1"/></svg></span><b data-edit="t1">Responsive design</b><p data-edit="d1">Pixel-sharp on phone, tablet and desktop.</p></div>
+   <div class="tile"><span><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="5" rx="1.5"/><rect x="3" y="10" width="18" height="5" rx="1.5"/><rect x="3" y="17" width="18" height="4" rx="1.5"/><circle cx="7" cy="5.5" r="1" fill="currentColor"/><circle cx="7" cy="12.5" r="1" fill="currentColor"/><circle cx="7" cy="19" r="1" fill="currentColor"/></svg></span><b data-edit="t2">Server and database</b><p data-edit="d2">Real logins, forms and data, not just pages.</p></div>
+   <div class="tile"><span><svg viewBox="0 0 24 24"><path d="M4 21h16"/><path d="M5 17l1-3.5 9-9 2.5 2.5-9 9z"/></svg></span><b data-edit="t3">Admin panel</b><p data-edit="d3">Edit your site yourself, anytime.</p></div>
+   <div class="tile"><span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><ellipse cx="12" cy="12" rx="4.5" ry="9"/></svg></span><b data-edit="t4">Domain and hosting</b><p data-edit="d4">Domain, DNS and SSL connected and secure.</p></div>
+   <div class="tile"><span><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="M14.5 14.5L20 20"/></svg></span><b data-edit="t5">SEO and Google</b><p data-edit="d5">Structured to be found and to rank.</p></div>
+   <div class="tile"><span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/></svg></span><b data-edit="t6">Support and updates</b><p data-edit="d6">Fixes, backups and new features after launch.</p></div>
+  </div>
+ </div>
+</section>
+
+<section id="clients" hidden>
+ <div class="wrap">
+  <h2>Happy clients</h2>
+  <div class="cl" id="cl"></div>
+ </div>
+</section>
+
+<section id="reviews">
+ <div class="wrap">
+  <h2 data-edit="rh">What clients say</h2>
+  <div class="rsum" id="rsum" hidden><b id="ravg"></b><span id="rstars"></span><small id="rcount"></small></div>
+  <p class="step" id="rempty" hidden>No reviews yet. Be the first to share your experience.</p>
+  <div class="rgrid" id="rgrid"></div>
+  <div class="box rvbox">
+   <h3>Leave a review</h3>
+   <form id="rform">
+    <label>Your name<input id="rname" maxlength="50" required autocomplete="name"></label>
+    <div><span class="step" id="rlab">Your rating</span><div class="rate" id="rate" role="radiogroup" aria-labelledby="rlab"></div></div>
+    <label>Your review<textarea id="rtext" maxlength="500" required placeholder="How was your experience?"></textarea></label>
+    <input class="hp" id="rhp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <button class="btn ghost" type="submit" id="rsend">Post review</button>
+   </form>
+   <div id="rmsg" role="status"></div>
+  </div>
+ </div>
+</section>
+
+<dialog id="adm">
+ <div class="dlg">
+  <div class="who"><b>Admin</b><button type="button" class="link" id="admx">Close</button></div>
+  <form id="admlogin"><label>Password<input id="admpw" type="password" autocomplete="current-password"></label><button class="btn ghost" type="submit" id="admgo">Login</button></form>
+  <div id="admbody" hidden>
+   <div class="asec"><b>1. Website name</b><input id="snin" maxlength="60" placeholder="Website name"><button type="button" class="btn" id="snsave">Save name</button></div>
+   <div class="asec"><b>2. Logo (JPG or PNG, shown round)</b>
+    <div class="lrow"><img id="lprev" alt="" hidden><input id="lfile" type="file" accept="image/png,image/jpeg"></div>
+    <div class="lrow"><button type="button" class="btn" id="lsave">Save logo</button><button type="button" class="btn ghost" id="lclear">Use default</button></div>
+   </div>
+   <div class="asec"><b>3. Email that receives messages</b>
+    <input id="aem" type="email" placeholder="you@gmail.com"><button type="button" class="btn" id="esave">Save email</button>
+   </div>
+   <div class="asec"><b>4. Clients</b>
+   <form id="admadd"><label>Client name<input id="cn" required></label><label>Website link<input id="cu" type="url" placeholder="https://" required></label><button class="btn" type="submit">Add client</button></form>
+   <div id="admlist"></div></div>
+   <div class="asec wide"><b>5. Reviews</b><div id="admrev"></div></div>
+  </div>
+  <p id="admmsg" class="step"></p>
+ </div>
+</dialog>
+
+<section id="contact">
+ <div class="wrap contact">
+  <div class="info">
+   <h2 data-edit="ch">Have an idea? Let's build it.</h2>
+   <p data-edit="cp">Write your email, name and what you need, then press Send. Your email app opens with everything filled in. Just press send there.</p>
+  </div>
+  <div class="box">
+   <form id="form">
+    <label>Your email<input id="cem" type="email" required autocomplete="email" placeholder="you@gmail.com"></label>
+    <label>Your name<input id="cnm" required autocomplete="name" maxlength="60"></label>
+    <label>What do you need?<textarea id="cms" required placeholder="Example: A website with admin panel for my shop."></textarea></label>
+    <button class="btn ghost" type="submit" id="send">Send</button>
+   </form>
+   <div id="msg" role="status"></div>
+  </div>
+ </div>
+</section>
+</main>
+
+<footer><div class="wrap"><span>© <span id="yr"></span> <span class="sn">Pritam Digital Solution</span> · <button type="button" class="link" id="adminlink">Admin</button></span></div></footer>
+<div class="sticky"><a class="btn ghost" href="#contact">Start your project</a></div>
+
+<script>
+var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwSPFfetW4JQLITzOUbt0g9flYITwhwegxnyMP4m9wMvTgRE1O02XHNGZJ-4n9V_IY/exec";
+var TO_EMAIL = "pritamdigitalsolution@gmail.com";
+var adminPw = "";
+function $(id){ return document.getElementById(id); }
+function mk(tag,cls,txt){ var e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; }
+function api(body){ return fetch(SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).then(function(r){return r.json();}); }
+function safeUrl(u){ return /^https?:\/\//i.test(u); }
+$('yr').textContent = new Date().getFullYear();
+
+// ---- Contact: opens the visitor's email app, already filled in
+$('form').addEventListener('submit', function(e){
+  e.preventDefault();
+  var em=$('cem').value.trim(), nm=$('cnm').value.trim(), ms=$('cms').value.trim(), msg=$('msg');
+  if(!em||!nm||!ms){ msg.style.color='#ff8a6b'; msg.textContent='Please fill in email, name and message.'; return; }
+  var subject='New enquiry from '+nm;
+  var body='Name: '+nm+'\nEmail: '+em+'\n\n'+ms;
+  var mailto='mailto:'+TO_EMAIL+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+  var gmail='https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent(TO_EMAIL)+'&su='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+  msg.style.color='#7be0a8'; msg.textContent='Opening your email app. Press send there. ';
+  var a=mk('a',null,'Or open Gmail'); a.href=gmail; a.target='_blank'; a.rel='noopener'; msg.appendChild(a);
+  location.href=mailto;
+});
+
+// ---- Texts, name, logo
+function applyTexts(m){ Object.keys(m||{}).forEach(function(k){ var e=document.querySelector('[data-edit="'+k+'"]'); if(e&&typeof m[k]==='string'&&m[k].trim()) e.textContent=m[k]; }); }
+function setName(n){ document.querySelectorAll('.sn').forEach(function(e){ e.textContent=n; }); document.title=n+' – Websites from 0 to 100'; }
+var defLogo=document.querySelector('.brand .logo').cloneNode(true), newLogo='';
+function setLogo(src){
+  var cur=document.querySelector('.brand .logo'), el;
+  if(src && /^data:image\//.test(src)){ el=document.createElement('img'); el.className='logo'; el.alt=''; el.src=src; } else { el=defLogo.cloneNode(true); }
+  cur.replaceWith(el);
+}
+
+// ---- Clients
+function renderClients(list){
+  var sec=$('clients'), box=$('cl'); box.innerHTML='';
+  list.forEach(function(c){
+    if(!safeUrl(c.url)) return;
+    var a=mk('a','cc'); a.href=c.url; a.target='_blank'; a.rel='noopener';
+    var host=''; try{host=new URL(c.url).hostname;}catch(e){}
+    var h=mk('div','rh'), im=mk('div','av', (Array.from(String(c.name||'').trim())[0]||'?').toUpperCase()); im.setAttribute('aria-hidden','true');
+    var w=mk('div'); w.appendChild(mk('b',null,c.name)); w.appendChild(mk('small',null,host));
+    h.appendChild(im); h.appendChild(w);
+    a.appendChild(h); a.appendChild(mk('span','visit','Visit website \u2197')); box.appendChild(a);
+  });
+  sec.hidden=!box.children.length;
+}
+function loadAll(){
+  if(!SCRIPT_URL) return;
+  fetch(SCRIPT_URL).then(function(r){return r.json();}).then(function(j){
+    if(!j.ok) return;
+    renderClients(j.clients||[]); setLogo(j.logo||''); if(j.siteName) setName(j.siteName);
+    if(j.texts) applyTexts(j.texts); if(j.toEmail) TO_EMAIL=j.toEmail; renderReviews(j.reviews||[]);
+  }).catch(function(){});
+}
+loadAll();
+
+// ---- Reviews (public, just name + stars + text)
+var rvRating=5;
+function mkStars(n){
+  var s=mk('span','stars'); s.setAttribute('role','img'); s.setAttribute('aria-label',n+' out of 5 stars');
+  s.appendChild(mk('span','on','\u2605'.repeat(n))); s.appendChild(mk('span','off','\u2605'.repeat(5-n))); return s;
+}
+function fmtDate(t){ try{ return new Date(t).toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'}); }catch(e){ return ''; } }
+function reviewCard(r){
+  var c=mk('article','rc'), h=mk('div','rh');
+  h.appendChild(mk('span','av',(Array.from(r.name||'?')[0]||'?').toUpperCase()));
+  var w=mk('div'); w.appendChild(mk('b',null,r.name)); w.appendChild(mk('small',null,fmtDate(r.date))); h.appendChild(w);
+  c.appendChild(h); c.appendChild(mkStars(r.rating)); c.appendChild(mk('p',null,r.text)); return c;
+}
+function renderReviews(list){
+  var g=$('rgrid'), n=(list||[]).length; g.innerHTML='';
+  $('rempty').hidden=n>0; $('rsum').hidden=!n;
+  if(n){
+    var t=0; list.forEach(function(r){ t+=r.rating; }); var avg=t/n;
+    $('ravg').textContent=avg.toFixed(1);
+    var rs=$('rstars'); rs.innerHTML=''; rs.appendChild(mkStars(Math.round(avg)));
+    $('rcount').textContent=n+(n===1?' review':' reviews');
+  }
+  list.forEach(function(r){ g.appendChild(reviewCard(r)); });
+}
+function rsay(t,ok){ $('rmsg').textContent=t; $('rmsg').style.color=ok?'#7be0a8':'#ff8a6b'; }
+function setRating(n){
+  rvRating=n;
+  [].forEach.call(document.querySelectorAll('#rate button'),function(b,i){ b.classList.toggle('on',i<n); b.setAttribute('aria-checked',String(i+1===n)); });
+}
+[1,2,3,4,5].forEach(function(i){
+  var b=mk('button',null,'\u2605'); b.type='button'; b.setAttribute('role','radio'); b.setAttribute('aria-label',i+(i===1?' star':' stars'));
+  b.onclick=function(){ setRating(i); }; $('rate').appendChild(b);
+});
+setRating(5);
+$('rform').addEventListener('submit',function(e){
+  e.preventDefault();
+  var name=$('rname').value.trim(), text=$('rtext').value.trim(), sb=$('rsend');
+  if(!name||!text){ rsay('Please fill in your name and review.',false); return; }
+  sb.disabled=true; sb.textContent='Posting...'; rsay('',true);
+  api({action:'review_add',name:name,rating:rvRating,text:text,hp:$('rhp').value})
+   .then(function(j){
+     if(!j.ok) throw 0;
+     renderReviews(j.reviews); $('rtext').value=''; autoGrow($('rtext')); setRating(5);
+     rsay('Thank you! Your review is live.',true);
+     $('reviews').scrollIntoView();
+   })
+   .catch(function(){ rsay('Could not post. Please wait a moment and try again.',false); })
+   .finally(function(){ sb.disabled=false; sb.textContent='Post review'; });
+});
+
+// ---- Admin
+var adm=$('adm'), am=$('admmsg');
+function amsg(t){ am.textContent=t; am.classList.toggle('bad',/wrong|could not|enter|must|not set|choose|only/i.test(t)); }
+$('adminlink').onclick=function(){ amsg(''); adm.showModal(); };
+$('admx').onclick=function(){ adm.close(); };
+adm.addEventListener('close',function(){ adm.classList.remove('full'); adminPw=''; lastBad=''; clearTimeout(loginTimer); $('admpw').value=''; $('admlogin').hidden=false; $('admbody').hidden=true; $('admx').textContent='Close'; amsg(''); });
+function drawAdmin(list){
+  var box=$('admlist'); box.innerHTML='';
+  list.forEach(function(c){
+    var r=mk('div','arow'), x=mk('button','link','Remove'); x.type='button';
+    x.onclick=function(){ api({action:'clients_remove',password:adminPw,id:c.id}).then(function(j){ if(j.ok){ drawAdmin(j.clients); renderClients(j.clients);} }); };
+    r.appendChild(mk('span',null,c.name+' - '+c.url)); r.appendChild(x); box.appendChild(r);
+  });
+}
+var loginBusy=false, loginTimer, lastBad='';
+function doLogin(silent){
+  var pw=$('admpw').value;
+  if(!pw||loginBusy||!$('admbody').hidden||(silent&&pw===lastBad)) return;
+  adminPw=pw; loginBusy=true;
+  api({action:'clients_list',password:adminPw}).then(function(j){
+    loginBusy=false;
+    if(!j.ok){ lastBad=pw; if(!silent) amsg('Wrong password.'); return; }
+    amsg(''); $('aem').value=j.toEmail||''; $('snin').value=document.querySelector('.sn').textContent;
+    $('admlogin').hidden=true; $('admbody').hidden=false; adm.classList.add('full'); $('admx').textContent='Log out';
+    drawAdmin(j.clients); drawAdminReviews(j.reviews||[]);
+  }).catch(function(){ loginBusy=false; if(!silent) amsg('Could not connect.'); });
+}
+$('admlogin').onsubmit=function(e){ e.preventDefault(); doLogin(false); };
+$('admpw').addEventListener('input',function(){ amsg(''); });
+$('admadd').onsubmit=function(e){
+  e.preventDefault(); var n=$('cn').value.trim(), u=$('cu').value.trim();
+  if(!safeUrl(u)){ amsg('Link must start with https://'); return; }
+  api({action:'clients_add',password:adminPw,name:n,url:u}).then(function(j){
+    if(j.ok){ drawAdmin(j.clients); renderClients(j.clients); e.target.reset(); amsg('Added.'); } else amsg('Could not add.');
+  });
+};
+
+// Logo: JPG or PNG only, cropped to a perfect circle
+$('lfile').onchange=function(){
+  var f=this.files[0]; if(!f) return;
+  if(!/^image\/(png|jpeg)$/.test(f.type)){ amsg('Choose a JPG or PNG image only.'); this.value=''; return; }
+  var img=new Image(), u=URL.createObjectURL(f);
+  img.onload=function(){
+    var S=160, c=document.createElement('canvas'); c.width=c.height=S; var x=c.getContext('2d');
+    x.beginPath(); x.arc(S/2,S/2,S/2,0,Math.PI*2); x.closePath(); x.clip();
+    var k=Math.max(S/img.width,S/img.height), w=img.width*k, h=img.height*k;
+    x.drawImage(img,(S-w)/2,(S-h)/2,w,h);
+    newLogo=c.toDataURL('image/webp',.9); if(newLogo.indexOf('image/webp')<0) newLogo=c.toDataURL('image/png');
+    var p=$('lprev'); p.src=newLogo; p.hidden=false; URL.revokeObjectURL(u); amsg('');
+  };
+  img.onerror=function(){ amsg('Could not read this image.'); };
+  img.src=u;
+};
+$('lsave').onclick=function(){
+  if(!newLogo){ amsg('Choose a logo image first.'); return; }
+  api({action:'set_logo',password:adminPw,logo:newLogo}).then(function(j){ if(j.ok){ setLogo(newLogo); amsg('Logo saved.'); } else amsg('Could not save logo.'); });
+};
+$('lclear').onclick=function(){
+  api({action:'clear_logo',password:adminPw}).then(function(j){ if(j.ok){ setLogo(''); newLogo=''; $('lprev').hidden=true; amsg('Default logo restored.'); } });
+};
+$('esave').onclick=function(){
+  var v=$('aem').value.trim();
+  api({action:'set_email',password:adminPw,email:v}).then(function(j){ if(j.ok){ TO_EMAIL=v; amsg('Email saved. Messages will go there.'); } else amsg('Enter a valid email.'); });
+};
+$('snsave').onclick=function(){
+  var v=$('snin').value.trim();
+  if(!v){ amsg('Enter a website name.'); return; }
+  api({action:'set_name',password:adminPw,name:v}).then(function(j){ if(j.ok){ setName(j.siteName); amsg('Name saved.'); } else amsg('Could not save name.'); });
+};
+
+// Reviews (admin: edit / delete)
+function reviewsChanged(j,m){
+  if(j&&j.ok){ renderReviews(j.reviews); drawAdminReviews(j.reviews); amsg(m); } else amsg('Could not save. Check the fields.');
+}
+function drawAdminReviews(list){
+  var box=$('admrev'); box.innerHTML='';
+  if(!list||!list.length){ box.appendChild(mk('p',null,'No reviews yet.')); return; }
+  list.forEach(function(r){ box.appendChild(adminReviewRow(r)); });
+}
+function adminReviewRow(r){
+  var row=mk('div','rrow'), top=mk('div','rtop'), acts=mk('div','lrow');
+  top.appendChild(mkStars(r.rating)); top.appendChild(mk('b',null,r.name)); top.appendChild(mk('small',null,fmtDate(r.date)));
+  var ed=mk('button','btn ghost','Edit'), del=mk('button','btn ghost','Delete'); ed.type=del.type='button';
+  ed.onclick=function(){ row.replaceWith(adminReviewEditor(r)); };
+  del.onclick=function(){
+    if(!confirm('Delete this review by '+r.name+'?')) return;
+    api({action:'review_delete',password:adminPw,id:r.id}).then(function(j){ reviewsChanged(j,'Review deleted.'); }).catch(function(){ amsg('Could not connect.'); });
+  };
+  acts.appendChild(ed); acts.appendChild(del);
+  row.appendChild(top); row.appendChild(mk('p',null,r.text)); row.appendChild(acts); return row;
+}
+function adminReviewEditor(r){
+  var row=mk('div','rrow'), n=mk('input'), st=mk('input'), t=mk('textarea'), acts=mk('div','lrow');
+  n.value=r.name; n.maxLength=50; st.type='number'; st.min=1; st.max=5; st.value=r.rating; t.value=r.text; t.maxLength=500;
+  var sv=mk('button','btn','Save'), cn=mk('button','btn ghost','Cancel'); sv.type=cn.type='button';
+  sv.onclick=function(){
+    api({action:'review_edit',password:adminPw,id:r.id,name:n.value,rating:st.value,text:t.value}).then(function(j){ reviewsChanged(j,'Review updated.'); }).catch(function(){ amsg('Could not connect.'); });
+  };
+  cn.onclick=function(){ row.replaceWith(adminReviewRow(r)); };
+  acts.appendChild(sv); acts.appendChild(cn);
+  row.appendChild(mk('small',null,'Name')); row.appendChild(n); row.appendChild(mk('small',null,'Stars (1-5)')); row.appendChild(st);
+  row.appendChild(mk('small',null,'Review')); row.appendChild(t); row.appendChild(acts); setTimeout(function(){ autoGrow(t); },0); return row;
+}
+
+// ---- Text boxes grow by themselves (no dragging)
+function autoGrow(t){ if(!t.scrollHeight) return; t.style.height='auto'; t.style.height=(t.scrollHeight+2)+'px'; }
+function growAll(){ [].forEach.call(document.querySelectorAll('textarea'),autoGrow); }
+document.addEventListener('input',function(e){ if(e.target.tagName==='TEXTAREA') autoGrow(e.target); });
+document.addEventListener('focusin',function(e){ if(e.target.tagName==='TEXTAREA') autoGrow(e.target); });
+document.addEventListener('reset',function(){ setTimeout(growAll,0); },true);
+</script>
+</body>
+</html>
