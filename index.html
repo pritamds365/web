@@ -64,13 +64,13 @@ input:focus,textarea:focus{border-color:var(--accent);outline:none}
 footer{border-top:1px solid var(--line);padding:10px 0;text-align:center;color:var(--muted);font-size:14px}
 .sticky{display:none}
 /* clients + reviews */
-.cl,.rgrid{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px;-webkit-overflow-scrolling:touch}
-.cc{flex:0 0 260px;scroll-snap-align:start;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:10px;align-content:start;color:var(--text)}
+.cl,.rgrid{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+.cc{flex:0 1 260px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:10px;align-content:start;color:var(--text)}
 .cc:hover{border-color:var(--accent)}
 .cc .rh img{width:36px;height:36px;border-radius:10px;background:var(--bg);flex:none;object-fit:contain;padding:4px}
 .cc small{color:var(--muted);overflow-wrap:anywhere}
 .cc .visit{color:var(--accent);font-size:14px}
-.rc{flex:0 0 280px;scroll-snap-align:start;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:10px;align-content:start}
+.rc{flex:0 1 280px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:10px;align-content:start}
 .rc p{font-size:15px;line-height:1.55;white-space:pre-line;overflow-wrap:anywhere}
 .rh{display:flex;align-items:center;gap:10px;min-width:0}.rh div{min-width:0}
 .rh b{font:500 15px 'Space Grotesk',sans-serif;display:block;line-height:1.2;overflow-wrap:anywhere}
@@ -136,7 +136,6 @@ section{padding:44px 0}
 section{padding:96px 0}
 .contact{grid-template-columns:1fr 1fr;gap:80px;align-items:center}
 .box{padding:26px 28px}}
-@media(max-width:600px){.rc{flex-basis:78vw}}
 /* desktop + tablet: center alignment */
 @media(min-width:821px){
 .bar{justify-content:center}
@@ -198,7 +197,7 @@ section h2{text-align:center}
 
 <section id="clients" hidden>
  <div class="wrap">
-  <h2>Happy clients</h2>
+  <h2>Happy clients / My projects</h2>
   <div class="cl" id="cl"></div>
  </div>
 </section>
@@ -236,8 +235,8 @@ section h2{text-align:center}
    <div class="asec"><b>3. Email that receives messages</b>
     <input id="aem" type="email" placeholder="you@gmail.com"><button type="button" class="btn" id="esave">Save email</button>
    </div>
-   <div class="asec"><b>4. Clients</b>
-   <form id="admadd"><label>Client name<input id="cn" required></label><label>Website link<input id="cu" type="url" placeholder="https://" required></label><button class="btn" type="submit">Add client</button></form>
+   <div class="asec"><b>4. Happy clients / My projects</b>
+   <form id="admadd"><label>Name (client or project)<input id="cn" required></label><label>Website link<input id="cu" type="url" placeholder="https://" required></label><button class="btn" type="submit">Add client</button></form>
    <div id="admlist"></div></div>
    <div class="asec wide"><b>5. Reviews</b><div id="admrev"></div></div>
   </div>
@@ -268,7 +267,7 @@ section h2{text-align:center}
 <div class="sticky"><a class="btn ghost" href="#contact">Start your project</a></div>
 
 <script>
-var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwSPFfetW4JQLITzOUbt0g9flYITwhwegxnyMP4m9wMvTgRE1O02XHNGZJ-4n9V_IY/exec";
+var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyi0bePPTsYJFp1G52absH-fY2OAlZTfR9guMjiMin0dDXNcxUzz9AEzTe8sMq33zoY/exec";
 var TO_EMAIL = "pritamdigitalsolution@gmail.com";
 var adminPw = "";
 function $(id){ return document.getElementById(id); }
