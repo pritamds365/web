@@ -519,7 +519,7 @@ dialog #admmsg.bad,dialog.full #admmsg.bad{color:#c4504a}
 <dialog id="adm">
  <div class="dlg">
   <div class="who"><b>Admin</b><button type="button" class="link" id="admx">Close</button></div>
-  <form id="admlogin"><label>Password<input id="admpw" type="password" autocomplete="current-password"></label><button class="btn ghost" type="submit" id="admgo">Login</button></form>
+  <form id="admlogin"><label>Email<input id="admem" type="email" autocomplete="username"></label><label>Password<input id="admpw" type="password" autocomplete="current-password"></label><button class="btn ghost" type="submit" id="admgo">Login</button></form>
   <div id="admbody" hidden>
    <div class="asec"><b>1. Website name</b><input id="snin" maxlength="60" placeholder="Website name"><button type="button" class="btn" id="snsave">Save name</button></div>
    <div class="asec"><b>2. Logo (JPG or PNG, shown round)</b>
@@ -558,10 +558,12 @@ dialog #admmsg.bad,dialog.full #admmsg.bad{color:#c4504a}
 <footer><div class="wrap"><span>© <span id="yr"></span> <span class="sn">Pritam Digital Solution</span>. All Rights Reserved. · <button type="button" class="link" id="adminlink">Admin</button></span></div></footer>
 <div class="sticky"><a class="btn ghost" href="#contact">Start your project</a></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
-var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyi0bePPTsYJFp1G52absH-fY2OAlZTfR9guMjiMin0dDXNcxUzz9AEzTe8sMq33zoY/exec";
+var SUPABASE_URL = "https://mfvmhaustdauvpdrphom.supabase.co";
+var SUPABASE_KEY = "sb_publishable_cYmnkk_6UdIUsUfrpV3yuQ_1MJGTZyO";
+var sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 var TO_EMAIL = "pritamdigitalsolution@gmail.com";
-var adminPw = "";
 function $(id){ return document.getElementById(id); }
 function mk(tag,cls,txt){ var e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; }
 // ---- Loading indicator: a ring that spins in the middle of the screen (or inside the admin panel)
@@ -583,12 +585,50 @@ function ldLabel(a){
   return ({clients_list:'Signing in\u2026',clients_add:'Adding\u2026',clients_remove:'Removing\u2026',set_logo:'Saving logo\u2026',clear_logo:'Restoring logo\u2026',
     set_email:'Saving email\u2026',set_name:'Saving name\u2026',review_add:'Posting your review\u2026',review_delete:'Deleting review\u2026',review_edit:'Saving review\u2026'})[a]||'Please wait\u2026';
 }
+function getAll(){
+  return Promise.all([
+    sb.from('clients').select('*').order('id'),
+    sb.from('reviews').select('*').order('created_at',{ascending:false}),
+    sb.from('settings').select('*')
+  ]).then(function(a){
+    if(a[0].error||a[1].error||a[2].error) throw new Error('load');
+    var st={}; a[2].data.forEach(function(x){ st[x.key]=x.value; });
+    var texts={}; try{ texts=JSON.parse(st.texts||'{}'); }catch(e){}
+    return {ok:true, clients:a[0].data,
+      reviews:a[1].data.map(function(x){ return {id:x.id,name:x.name,rating:x.rating,text:x.text,date:x.created_at}; }),
+      logo:st.logo||'', siteName:st.siteName||'', toEmail:st.toEmail||'', texts:texts};
+  });
+}
+function setKey(k,v){ return sb.from('settings').upsert({key:k,value:v}); }
 function api(body,quiet){
   if(!quiet) ldStart(ldLabel(body&&body.action));
   function done(){ if(!quiet) ldEnd(); }
-  return fetch(SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)})
-    .then(function(r){return r.json();})
-    .then(function(j){ done(); return j; },function(e){ done(); throw e; });
+  var bad={ok:false};
+  function after(r){ return r.error?bad:getAll(); }
+  var p;
+  switch(body.action){
+    case 'clients_add': p=sb.from('clients').insert({name:body.name,url:body.url}).then(after); break;
+    case 'clients_remove': p=sb.from('clients').delete().eq('id',body.id).then(after); break;
+    case 'set_logo': p=setKey('logo',body.logo).then(function(r){ return {ok:!r.error}; }); break;
+    case 'clear_logo': p=sb.from('settings').delete().eq('key','logo').then(function(r){ return {ok:!r.error}; }); break;
+    case 'set_email':
+      if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(body.email)){ p=Promise.resolve(bad); break; }
+      p=setKey('toEmail',body.email).then(function(r){ return {ok:!r.error}; }); break;
+    case 'set_name':
+      p=setKey('siteName',body.name).then(function(r){ return {ok:!r.error,siteName:body.name}; }); break;
+    case 'review_add':
+      if(body.hp){ p=Promise.resolve({ok:true,reviews:[]}); break; }
+      var rt=parseInt(body.rating,10), nm=String(body.name||'').trim().slice(0,50), tx=String(body.text||'').trim().slice(0,500);
+      if(!nm||!tx||!(rt>=1&&rt<=5)){ p=Promise.resolve(bad); break; }
+      p=sb.from('reviews').insert({name:nm,rating:rt,text:tx}).then(after); break;
+    case 'review_delete': p=sb.from('reviews').delete().eq('id',body.id).then(after); break;
+    case 'review_edit':
+      var r2=parseInt(body.rating,10);
+      if(!String(body.name||'').trim()||!String(body.text||'').trim()||!(r2>=1&&r2<=5)){ p=Promise.resolve(bad); break; }
+      p=sb.from('reviews').update({name:String(body.name).trim().slice(0,50),rating:r2,text:String(body.text).trim().slice(0,500)}).eq('id',body.id).then(after); break;
+    default: p=Promise.resolve(bad);
+  }
+  return p.then(function(j){ done(); return j; },function(e){ done(); throw e; });
 }
 function safeUrl(u){ return /^https?:\/\//i.test(u); }
 $('yr').textContent = new Date().getFullYear();
@@ -632,9 +672,8 @@ function renderClients(list){
   sec.hidden=!box.children.length;
 }
 function loadAll(){
-  if(!SCRIPT_URL) return;
   $('topbar').classList.add('on'); $('rload').hidden=false;
-  fetch(SCRIPT_URL).then(function(r){return r.json();}).then(function(j){
+  getAll().then(function(j){
     if(!j.ok) return;
     renderClients(j.clients||[]); setLogo(j.logo||''); if(j.siteName) setName(j.siteName);
     if(j.texts) applyTexts(j.texts); if(j.toEmail) TO_EMAIL=j.toEmail; renderReviews(j.reviews||[]);
@@ -697,34 +736,37 @@ var adm=$('adm'), am=$('admmsg');
 function amsg(t){ am.textContent=t; am.classList.toggle('bad',/wrong|could not|enter|must|not set|choose|only/i.test(t)); }
 $('adminlink').onclick=function(){ amsg(''); adm.showModal(); };
 $('admx').onclick=function(){ adm.close(); };
-adm.addEventListener('close',function(){ adm.classList.remove('full'); adminPw=''; lastBad=''; clearTimeout(loginTimer); $('admpw').value=''; $('admlogin').hidden=false; $('admbody').hidden=true; $('admx').textContent='Close'; amsg(''); });
+adm.addEventListener('close',function(){ adm.classList.remove('full'); sb.auth.signOut(); lastBad=''; clearTimeout(loginTimer); $('admpw').value=''; $('admem').value=''; $('admlogin').hidden=false; $('admbody').hidden=true; $('admx').textContent='Close'; amsg(''); });
 function drawAdmin(list){
   var box=$('admlist'); box.innerHTML='';
   list.forEach(function(c){
     var r=mk('div','arow'), x=mk('button','link','Remove'); x.type='button';
-    x.onclick=function(){ api({action:'clients_remove',password:adminPw,id:c.id}).then(function(j){ if(j.ok){ drawAdmin(j.clients); renderClients(j.clients);} }); };
+    x.onclick=function(){ api({action:'clients_remove',id:c.id}).then(function(j){ if(j.ok){ drawAdmin(j.clients); renderClients(j.clients);} }); };
     r.appendChild(mk('span',null,c.name+' - '+c.url)); r.appendChild(x); box.appendChild(r);
   });
 }
 var loginBusy=false, loginTimer, lastBad='';
 function doLogin(silent){
-  var pw=$('admpw').value;
-  if(!pw||loginBusy||!$('admbody').hidden||(silent&&pw===lastBad)) return;
-  adminPw=pw; loginBusy=true;
-  api({action:'clients_list',password:adminPw},silent).then(function(j){
-    loginBusy=false;
-    if(!j.ok){ lastBad=pw; if(!silent) amsg('Wrong password.'); return; }
-    amsg(''); $('aem').value=j.toEmail||''; $('snin').value=document.querySelector('.sn').textContent.replace(/\u00a0/g,' ');
-    $('admlogin').hidden=true; $('admbody').hidden=false; adm.classList.add('full'); $('admx').textContent='Log out';
-    drawAdmin(j.clients); drawAdminReviews(j.reviews||[]);
-  }).catch(function(){ loginBusy=false; if(!silent) amsg('Could not connect.'); });
+  var em=$('admem').value.trim(), pw=$('admpw').value;
+  if(!em||!pw||loginBusy||!$('admbody').hidden||(silent&&pw===lastBad)) return;
+  loginBusy=true; if(!silent) ldStart('Signing in\u2026');
+  sb.auth.signInWithPassword({email:em,password:pw}).then(function(r){
+    if(r.error){ loginBusy=false; if(!silent) ldEnd(); lastBad=pw; if(!silent) amsg('Wrong email or password.'); return; }
+    return getAll().then(function(j){
+      loginBusy=false; if(!silent) ldEnd();
+      amsg(''); $('aem').value=j.toEmail||''; $('snin').value=document.querySelector('.sn').textContent.replace(/\u00a0/g,' ');
+      $('admlogin').hidden=true; $('admbody').hidden=false; adm.classList.add('full'); $('admx').textContent='Log out';
+      drawAdmin(j.clients); drawAdminReviews(j.reviews||[]);
+    });
+  }).catch(function(){ loginBusy=false; if(!silent) ldEnd(); if(!silent) amsg('Could not connect.'); });
 }
 $('admlogin').onsubmit=function(e){ e.preventDefault(); doLogin(false); };
 $('admpw').addEventListener('input',function(){ amsg(''); });
+$('admem').addEventListener('input',function(){ amsg(''); });
 $('admadd').onsubmit=function(e){
   e.preventDefault(); var n=$('cn').value.trim(), u=$('cu').value.trim();
   if(!safeUrl(u)){ amsg('Link must start with https://'); return; }
-  api({action:'clients_add',password:adminPw,name:n,url:u}).then(function(j){
+  api({action:'clients_add',name:n,url:u}).then(function(j){
     if(j.ok){ drawAdmin(j.clients); renderClients(j.clients); e.target.reset(); amsg('Added.'); } else amsg('Could not add.');
   });
 };
@@ -747,19 +789,19 @@ $('lfile').onchange=function(){
 };
 $('lsave').onclick=function(){
   if(!newLogo){ amsg('Choose a logo image first.'); return; }
-  api({action:'set_logo',password:adminPw,logo:newLogo}).then(function(j){ if(j.ok){ setLogo(newLogo); amsg('Logo saved.'); } else amsg('Could not save logo.'); });
+  api({action:'set_logo',logo:newLogo}).then(function(j){ if(j.ok){ setLogo(newLogo); amsg('Logo saved.'); } else amsg('Could not save logo.'); });
 };
 $('lclear').onclick=function(){
-  api({action:'clear_logo',password:adminPw}).then(function(j){ if(j.ok){ setLogo(''); newLogo=''; $('lprev').hidden=true; amsg('Default logo restored.'); } });
+  api({action:'clear_logo'}).then(function(j){ if(j.ok){ setLogo(''); newLogo=''; $('lprev').hidden=true; amsg('Default logo restored.'); } });
 };
 $('esave').onclick=function(){
   var v=$('aem').value.trim();
-  api({action:'set_email',password:adminPw,email:v}).then(function(j){ if(j.ok){ TO_EMAIL=v; amsg('Email saved. Messages will go there.'); } else amsg('Enter a valid email.'); });
+  api({action:'set_email',email:v}).then(function(j){ if(j.ok){ TO_EMAIL=v; amsg('Email saved. Messages will go there.'); } else amsg('Enter a valid email.'); });
 };
 $('snsave').onclick=function(){
   var v=$('snin').value.trim();
   if(!v){ amsg('Enter a website name.'); return; }
-  api({action:'set_name',password:adminPw,name:v}).then(function(j){ if(j.ok){ setName(j.siteName); amsg('Name saved.'); } else amsg('Could not save name.'); });
+  api({action:'set_name',name:v}).then(function(j){ if(j.ok){ setName(j.siteName); amsg('Name saved.'); } else amsg('Could not save name.'); });
 };
 
 // Reviews (admin: edit / delete)
@@ -778,7 +820,7 @@ function adminReviewRow(r){
   ed.onclick=function(){ row.replaceWith(adminReviewEditor(r)); };
   del.onclick=function(){
     if(!confirm('Delete this review by '+r.name+'?')) return;
-    api({action:'review_delete',password:adminPw,id:r.id}).then(function(j){ reviewsChanged(j,'Review deleted.'); }).catch(function(){ amsg('Could not connect.'); });
+    api({action:'review_delete',id:r.id}).then(function(j){ reviewsChanged(j,'Review deleted.'); }).catch(function(){ amsg('Could not connect.'); });
   };
   acts.appendChild(ed); acts.appendChild(del);
   row.appendChild(top); row.appendChild(mk('p',null,r.text)); row.appendChild(acts); return row;
@@ -788,7 +830,7 @@ function adminReviewEditor(r){
   n.value=r.name; n.maxLength=50; st.type='number'; st.min=1; st.max=5; st.value=r.rating; t.value=r.text; t.maxLength=500;
   var sv=mk('button','btn','Save'), cn=mk('button','btn ghost','Cancel'); sv.type=cn.type='button';
   sv.onclick=function(){
-    api({action:'review_edit',password:adminPw,id:r.id,name:n.value,rating:st.value,text:t.value}).then(function(j){ reviewsChanged(j,'Review updated.'); }).catch(function(){ amsg('Could not connect.'); });
+    api({action:'review_edit',id:r.id,name:n.value,rating:st.value,text:t.value}).then(function(j){ reviewsChanged(j,'Review updated.'); }).catch(function(){ amsg('Could not connect.'); });
   };
   cn.onclick=function(){ row.replaceWith(adminReviewRow(r)); };
   acts.appendChild(sv); acts.appendChild(cn);
