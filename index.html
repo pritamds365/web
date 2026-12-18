@@ -558,16 +558,30 @@ dialog #admmsg.bad,dialog.full #admmsg.bad{color:#c4504a}
 <footer><div class="wrap"><span>© <span id="yr"></span> <span class="sn">Pritam Digital Solution</span>. All Rights Reserved. · <button type="button" class="link" id="adminlink">Admin</button></span></div></footer>
 <div class="sticky"><a class="btn ghost" href="#contact">Start your project</a></div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script>
-var SUPABASE_URL = "https://mfvmhaustdauvpdrphom.supabase.co";
-var SUPABASE_KEY = "sb_publishable_cYmnkk_6UdIUsUfrpV3yuQ_1MJGTZyO";
-var sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-var TO_EMAIL = "pritamdigitalsolution@gmail.com";
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, collection, doc, getDocs, getDoc, addDoc, setDoc, updateDoc, deleteDoc, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { getAuth, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAiz14Qo851oNpt_B754gQHXPp3iWAS3ho",
+  authDomain: "my-website-4df42.firebaseapp.com",
+  projectId: "my-website-4df42",
+  storageBucket: "my-website-4df42.firebasestorage.app",
+  messagingSenderId: "513434322708",
+  appId: "1:513434322708:web:e4f876cb56827c2a582401"
+};
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const auth = getAuth(app);
+const SITE = () => doc(db, "settings", "site");
+
+let TO_EMAIL = "pritamdigitalsolution@gmail.com";
 function $(id){ return document.getElementById(id); }
-function mk(tag,cls,txt){ var e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; }
-// ---- Loading indicator: a ring that spins in the middle of the screen (or inside the admin panel)
-var ldN=0, ldTimer=0, ldEl=null, ldText='Please wait\u2026';
+function mk(tag,cls,txt){ const e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; }
+
+// ---- Loading indicator
+let ldN=0, ldTimer=0, ldEl=null, ldText='Please wait\u2026';
 function ldBuild(){
   ldEl=document.createElement('div'); ldEl.className='ld'; ldEl.setAttribute('role','status'); ldEl.setAttribute('aria-live','polite');
   ldEl.innerHTML='<div class="card"><svg class="ring" viewBox="0 0 50 50" aria-hidden="true"><circle class="tr" cx="25" cy="25" r="20"/><circle class="ar" cx="25" cy="25" r="20"/></svg><span class="lt"></span></div>';
@@ -575,132 +589,157 @@ function ldBuild(){
 function ldShow(){
   if(!ldEl) ldBuild();
   ldEl.querySelector('.lt').textContent=ldText;
-  var a=$('adm'), par=(a&&a.open)?a:document.body;
+  const a=$('adm'), par=(a&&a.open)?a:document.body;
   if(ldEl.parentNode!==par) par.appendChild(ldEl);
   ldEl.classList.add('on');
 }
 function ldStart(t){ ldN++; ldText=t||'Please wait\u2026'; if(ldN===1){ clearTimeout(ldTimer); ldTimer=setTimeout(ldShow,150); } else if(ldEl&&ldEl.classList.contains('on')) ldEl.querySelector('.lt').textContent=ldText; }
 function ldEnd(){ ldN=Math.max(0,ldN-1); if(!ldN){ clearTimeout(ldTimer); if(ldEl) ldEl.classList.remove('on'); } }
 function ldLabel(a){
-  return ({clients_list:'Signing in\u2026',clients_add:'Adding\u2026',clients_remove:'Removing\u2026',set_logo:'Saving logo\u2026',clear_logo:'Restoring logo\u2026',
+  return ({clients_add:'Adding\u2026',clients_remove:'Removing\u2026',set_logo:'Saving logo\u2026',clear_logo:'Restoring logo\u2026',
     set_email:'Saving email\u2026',set_name:'Saving name\u2026',review_add:'Posting your review\u2026',review_delete:'Deleting review\u2026',review_edit:'Saving review\u2026'})[a]||'Please wait\u2026';
 }
-function getAll(){
-  return Promise.all([
-    sb.from('clients').select('*').order('id'),
-    sb.from('reviews').select('*').order('created_at',{ascending:false}),
-    sb.from('settings').select('*')
-  ]).then(function(a){
-    if(a[0].error||a[1].error||a[2].error) throw new Error('load');
-    var st={}; a[2].data.forEach(function(x){ st[x.key]=x.value; });
-    var texts={}; try{ texts=JSON.parse(st.texts||'{}'); }catch(e){}
-    return {ok:true, clients:a[0].data,
-      reviews:a[1].data.map(function(x){ return {id:x.id,name:x.name,rating:x.rating,text:x.text,date:x.created_at}; }),
-      logo:st.logo||'', siteName:st.siteName||'', toEmail:st.toEmail||'', texts:texts};
-  });
-}
-function setKey(k,v){ return sb.from('settings').upsert({key:k,value:v}); }
-function api(body,quiet){
-  if(!quiet) ldStart(ldLabel(body&&body.action));
-  function done(){ if(!quiet) ldEnd(); }
-  var bad={ok:false};
-  function after(r){ return r.error?bad:getAll(); }
-  var p;
-  switch(body.action){
-    case 'clients_add': p=sb.from('clients').insert({name:body.name,url:body.url}).then(after); break;
-    case 'clients_remove': p=sb.from('clients').delete().eq('id',body.id).then(after); break;
-    case 'set_logo': p=setKey('logo',body.logo).then(function(r){ return {ok:!r.error}; }); break;
-    case 'clear_logo': p=sb.from('settings').delete().eq('key','logo').then(function(r){ return {ok:!r.error}; }); break;
-    case 'set_email':
-      if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(body.email)){ p=Promise.resolve(bad); break; }
-      p=setKey('toEmail',body.email).then(function(r){ return {ok:!r.error}; }); break;
-    case 'set_name':
-      p=setKey('siteName',body.name).then(function(r){ return {ok:!r.error,siteName:body.name}; }); break;
-    case 'review_add':
-      if(body.hp){ p=Promise.resolve({ok:true,reviews:[]}); break; }
-      var rt=parseInt(body.rating,10), nm=String(body.name||'').trim().slice(0,50), tx=String(body.text||'').trim().slice(0,500);
-      if(!nm||!tx||!(rt>=1&&rt<=5)){ p=Promise.resolve(bad); break; }
-      p=sb.from('reviews').insert({name:nm,rating:rt,text:tx}).then(after); break;
-    case 'review_delete': p=sb.from('reviews').delete().eq('id',body.id).then(after); break;
-    case 'review_edit':
-      var r2=parseInt(body.rating,10);
-      if(!String(body.name||'').trim()||!String(body.text||'').trim()||!(r2>=1&&r2<=5)){ p=Promise.resolve(bad); break; }
-      p=sb.from('reviews').update({name:String(body.name).trim().slice(0,50),rating:r2,text:String(body.text).trim().slice(0,500)}).eq('id',body.id).then(after); break;
-    default: p=Promise.resolve(bad);
-  }
-  return p.then(function(j){ done(); return j; },function(e){ done(); throw e; });
+
+// ---- Data (Firestore)
+async function getAll(){
+  try{
+    const [cSnap, rSnap, sSnap] = await Promise.all([
+      getDocs(query(collection(db,'clients'), orderBy('createdAt'))),
+      getDocs(query(collection(db,'reviews'), orderBy('created','desc'))),
+      getDoc(SITE())
+    ]);
+    const s = sSnap.exists() ? sSnap.data() : {};
+    return {
+      ok:true,
+      clients: cSnap.docs.map(d=>({id:d.id, name:d.data().name, url:d.data().url})),
+      reviews: rSnap.docs.map(d=>{
+        const x=d.data();
+        return {id:d.id, name:x.name, rating:x.rating, text:x.text, date: x.created ? x.created.toMillis() : Date.now()};
+      }),
+      logo: s.logo||'', siteName: s.siteName||'', toEmail: s.toEmail||'', texts: s.texts||{}
+    };
+  }catch(e){ console.error(e); return {ok:false, clients:[], reviews:[]}; }
 }
 function safeUrl(u){ return /^https?:\/\//i.test(u); }
+
+async function api(body, quiet){
+  if(!quiet) ldStart(ldLabel(body.action));
+  try{ return await run(body); }
+  catch(e){ console.error(e); return {ok:false}; }
+  finally{ if(!quiet) ldEnd(); }
+}
+async function run(b){
+  switch(b.action){
+    case 'clients_add':
+      await addDoc(collection(db,'clients'), {name:b.name, url:b.url, createdAt:serverTimestamp()});
+      return getAll();
+    case 'clients_remove':
+      await deleteDoc(doc(db,'clients',b.id));
+      return getAll();
+    case 'set_logo':
+      await setDoc(SITE(), {logo:b.logo}, {merge:true}); return {ok:true};
+    case 'clear_logo':
+      await setDoc(SITE(), {logo:''}, {merge:true}); return {ok:true};
+    case 'set_email':
+      if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(b.email)) return {ok:false};
+      await setDoc(SITE(), {toEmail:b.email}, {merge:true}); return {ok:true};
+    case 'set_name':
+      await setDoc(SITE(), {siteName:b.name}, {merge:true}); return {ok:true, siteName:b.name};
+    case 'review_add': {
+      if(b.hp) return getAll();
+      const rt=parseInt(b.rating,10), nm=String(b.name||'').trim().slice(0,50), tx=String(b.text||'').trim().slice(0,500);
+      if(!nm||!tx||!(rt>=1&&rt<=5)) return {ok:false};
+      await addDoc(collection(db,'reviews'), {name:nm, rating:rt, text:tx, created:serverTimestamp()});
+      return getAll();
+    }
+    case 'review_delete':
+      await deleteDoc(doc(db,'reviews',b.id));
+      return getAll();
+    case 'review_edit': {
+      const r2=parseInt(b.rating,10);
+      if(!String(b.name||'').trim()||!String(b.text||'').trim()||!(r2>=1&&r2<=5)) return {ok:false};
+      await updateDoc(doc(db,'reviews',b.id), {name:String(b.name).trim().slice(0,50), rating:r2, text:String(b.text).trim().slice(0,500)});
+      return getAll();
+    }
+    default: return {ok:false};
+  }
+}
 $('yr').textContent = new Date().getFullYear();
 
 // ---- Contact: opens the visitor's email app, already filled in
 $('form').addEventListener('submit', function(e){
   e.preventDefault();
-  var nm=$('cnm').value.trim(), ms=$('cms').value.trim(), msg=$('msg');
+  const nm=$('cnm').value.trim(), ms=$('cms').value.trim(), msg=$('msg');
   if(!nm||!ms){ msg.style.color='#ff8a6b'; msg.textContent='Please fill in your name and message.'; return; }
-  var subject='New enquiry from '+nm;
-  var body='Name: '+nm+'\n\n'+ms;
-  var mailto='mailto:'+TO_EMAIL+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
-  var gmail='https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent(TO_EMAIL)+'&su='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+  const subject='New enquiry from '+nm;
+  const body='Name: '+nm+'\n\n'+ms;
+  const mailto='mailto:'+TO_EMAIL+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+  const gmail='https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent(TO_EMAIL)+'&su='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
   msg.style.color='#1f9d63'; msg.textContent='Opening your email app. Press send there. ';
-  var a=mk('a',null,'Or open Gmail'); a.href=gmail; a.target='_blank'; a.rel='noopener'; msg.appendChild(a);
+  const a=mk('a',null,'Or open Gmail'); a.href=gmail; a.target='_blank'; a.rel='noopener'; msg.appendChild(a);
   location.href=mailto;
 });
 
 // ---- Texts, name, logo
-function applyTexts(m){ Object.keys(m||{}).forEach(function(k){ var e=document.querySelector('[data-edit="'+k+'"]'); if(e&&typeof m[k]==='string'&&m[k].trim()) e.textContent=m[k]; }); }
-function setName(n){ document.querySelectorAll('.sn').forEach(function(e){ e.textContent=n; }); document.title=n+' – Websites from 0 to 100'; if(window.circusName)circusName(); }
-var defLogo=document.querySelector('.brand .logo').cloneNode(true), newLogo='';
+function applyTexts(m){ Object.keys(m||{}).forEach(function(k){ const e=document.querySelector('[data-edit="'+k+'"]'); if(e&&typeof m[k]==='string'&&m[k].trim()) e.textContent=m[k]; }); }
+function setName(n){
+  document.querySelectorAll('.sn').forEach(function(e){ e.textContent=n; });
+  document.title=n+' – Websites from 0 to 100';
+  if(window.circusName) window.circusName();
+}
+const defLogo=document.querySelector('.brand .logo').cloneNode(true);
+let newLogo='';
 function setLogo(src){
-  var cur=document.querySelector('.brand .logo'), el;
+  const cur=document.querySelector('.brand .logo'); let el;
   if(src && /^data:image\//.test(src)){ el=document.createElement('img'); el.className='logo'; el.alt=''; el.src=src; } else { el=defLogo.cloneNode(true); }
   cur.replaceWith(el);
 }
 
 // ---- Clients
 function renderClients(list){
-  var sec=$('clients'), box=$('cl'); box.innerHTML='';
+  const sec=$('clients'), box=$('cl'); box.innerHTML='';
   list.forEach(function(c){
     if(!safeUrl(c.url)) return;
-    var a=mk('a','cc'); a.href=c.url; a.target='_blank'; a.rel='noopener';
-    var host=''; try{host=new URL(c.url).hostname;}catch(e){}
-    var h=mk('div','rh'), im=mk('div','av', (Array.from(String(c.name||'').trim())[0]||'?').toUpperCase()); im.setAttribute('aria-hidden','true');
-    var w=mk('div'); w.appendChild(mk('b',null,c.name)); w.appendChild(mk('small',null,host));
+    const a=mk('a','cc'); a.href=c.url; a.target='_blank'; a.rel='noopener';
+    let host=''; try{host=new URL(c.url).hostname;}catch(e){}
+    const h=mk('div','rh'), im=mk('div','av', (Array.from(String(c.name||'').trim())[0]||'?').toUpperCase()); im.setAttribute('aria-hidden','true');
+    const w=mk('div'); w.appendChild(mk('b',null,c.name)); w.appendChild(mk('small',null,host));
     h.appendChild(im); h.appendChild(w);
     a.appendChild(h); a.appendChild(mk('span','visit','Visit website \u2197')); box.appendChild(a);
   });
   sec.hidden=!box.children.length;
 }
-function loadAll(){
+async function loadAll(){
   $('topbar').classList.add('on'); $('rload').hidden=false;
-  getAll().then(function(j){
-    if(!j.ok) return;
+  const j=await getAll();
+  if(j.ok){
     renderClients(j.clients||[]); setLogo(j.logo||''); if(j.siteName) setName(j.siteName);
     if(j.texts) applyTexts(j.texts); if(j.toEmail) TO_EMAIL=j.toEmail; renderReviews(j.reviews||[]);
-  }).catch(function(){}).then(function(){ $('topbar').classList.remove('on'); $('rload').hidden=true; });
+  }
+  $('topbar').classList.remove('on'); $('rload').hidden=true;
 }
 loadAll();
 
-// ---- Reviews (public, just name + stars + text)
-var rvRating=5;
+// ---- Reviews
+let rvRating=5;
 function mkStars(n){
-  var s=mk('span','stars'); s.setAttribute('role','img'); s.setAttribute('aria-label',n+' out of 5 stars');
+  const s=mk('span','stars'); s.setAttribute('role','img'); s.setAttribute('aria-label',n+' out of 5 stars');
   s.appendChild(mk('span','on','\u2605'.repeat(n))); s.appendChild(mk('span','off','\u2605'.repeat(5-n))); return s;
 }
 function fmtDate(t){ try{ return new Date(t).toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'}); }catch(e){ return ''; } }
 function reviewCard(r){
-  var c=mk('article','rc'), h=mk('div','rh');
+  const c=mk('article','rc'), h=mk('div','rh');
   h.appendChild(mk('span','av',(Array.from(r.name||'?')[0]||'?').toUpperCase()));
-  var w=mk('div'); w.appendChild(mk('b',null,r.name)); w.appendChild(mk('small',null,fmtDate(r.date))); h.appendChild(w);
+  const w=mk('div'); w.appendChild(mk('b',null,r.name)); w.appendChild(mk('small',null,fmtDate(r.date))); h.appendChild(w);
   c.appendChild(h); c.appendChild(mkStars(r.rating)); c.appendChild(mk('p',null,r.text)); return c;
 }
 function renderReviews(list){
-  var g=$('rgrid'), n=(list||[]).length; g.innerHTML='';
+  const g=$('rgrid'), n=(list||[]).length; g.innerHTML='';
   $('rempty').hidden=n>0; $('rsum').hidden=!n;
   if(n){
-    var t=0; list.forEach(function(r){ t+=r.rating; }); var avg=t/n;
+    let t=0; list.forEach(function(r){ t+=r.rating; }); const avg=t/n;
     $('ravg').textContent=avg.toFixed(1);
-    var rs=$('rstars'); rs.innerHTML=''; rs.appendChild(mkStars(Math.round(avg)));
+    const rs=$('rstars'); rs.innerHTML=''; rs.appendChild(mkStars(Math.round(avg)));
     $('rcount').textContent=n+(n===1?' review':' reviews');
   }
   list.forEach(function(r){ g.appendChild(reviewCard(r)); });
@@ -711,97 +750,107 @@ function setRating(n){
   [].forEach.call(document.querySelectorAll('#rate button'),function(b,i){ b.classList.toggle('on',i<n); b.setAttribute('aria-checked',String(i+1===n)); });
 }
 [1,2,3,4,5].forEach(function(i){
-  var b=mk('button',null,'\u2605'); b.type='button'; b.setAttribute('role','radio'); b.setAttribute('aria-label',i+(i===1?' star':' stars'));
+  const b=mk('button',null,'\u2605'); b.type='button'; b.setAttribute('role','radio'); b.setAttribute('aria-label',i+(i===1?' star':' stars'));
   b.onclick=function(){ setRating(i); }; $('rate').appendChild(b);
 });
 setRating(5);
-$('rform').addEventListener('submit',function(e){
+$('rform').addEventListener('submit', async function(e){
   e.preventDefault();
-  var name=$('rname').value.trim(), text=$('rtext').value.trim(), sb=$('rsend');
+  const name=$('rname').value.trim(), text=$('rtext').value.trim(), sbtn=$('rsend');
   if(!name||!text){ rsay('Please fill in your name and review.',false); return; }
-  sb.disabled=true; sb.textContent='Posting...'; rsay('',true);
-  api({action:'review_add',name:name,rating:rvRating,text:text,hp:$('rhp').value})
-   .then(function(j){
-     if(!j.ok) throw 0;
-     renderReviews(j.reviews); $('rtext').value=''; autoGrow($('rtext')); setRating(5);
-     rsay('Thank you! Your review is live.',true);
-     $('reviews').scrollIntoView();
-   })
-   .catch(function(){ rsay('Could not post. Please wait a moment and try again.',false); })
-   .finally(function(){ sb.disabled=false; sb.textContent='Post review'; });
+  sbtn.disabled=true; sbtn.textContent='Posting...'; rsay('',true);
+  const j=await api({action:'review_add',name:name,rating:rvRating,text:text,hp:$('rhp').value});
+  sbtn.disabled=false; sbtn.textContent='Post review';
+  if(!j.ok){ rsay('Could not post. Please wait a moment and try again.',false); return; }
+  renderReviews(j.reviews); $('rtext').value=''; autoGrow($('rtext')); setRating(5);
+  rsay('Thank you! Your review is live.',true);
+  $('reviews').scrollIntoView();
 });
 
 // ---- Admin
-var adm=$('adm'), am=$('admmsg');
+const adm=$('adm'), am=$('admmsg');
 function amsg(t){ am.textContent=t; am.classList.toggle('bad',/wrong|could not|enter|must|not set|choose|only/i.test(t)); }
 $('adminlink').onclick=function(){ amsg(''); adm.showModal(); };
 $('admx').onclick=function(){ adm.close(); };
-adm.addEventListener('close',function(){ adm.classList.remove('full'); sb.auth.signOut(); lastBad=''; clearTimeout(loginTimer); $('admpw').value=''; $('admem').value=''; $('admlogin').hidden=false; $('admbody').hidden=true; $('admx').textContent='Close'; amsg(''); });
+adm.addEventListener('close',function(){
+  adm.classList.remove('full');
+  signOut(auth).catch(function(){});
+  lastBad=''; $('admpw').value=''; $('admem').value='';
+  $('admlogin').hidden=false; $('admbody').hidden=true; $('admx').textContent='Close'; amsg('');
+});
 function drawAdmin(list){
-  var box=$('admlist'); box.innerHTML='';
+  const box=$('admlist'); box.innerHTML='';
   list.forEach(function(c){
-    var r=mk('div','arow'), x=mk('button','link','Remove'); x.type='button';
-    x.onclick=function(){ api({action:'clients_remove',id:c.id}).then(function(j){ if(j.ok){ drawAdmin(j.clients); renderClients(j.clients);} }); };
+    const r=mk('div','arow'), x=mk('button','link','Remove'); x.type='button';
+    x.onclick=async function(){ const j=await api({action:'clients_remove',id:c.id}); if(j.ok){ drawAdmin(j.clients); renderClients(j.clients);} };
     r.appendChild(mk('span',null,c.name+' - '+c.url)); r.appendChild(x); box.appendChild(r);
   });
 }
-var loginBusy=false, loginTimer, lastBad='';
-function doLogin(silent){
-  var em=$('admem').value.trim(), pw=$('admpw').value;
+let loginBusy=false, lastBad='';
+async function doLogin(silent){
+  const em=$('admem').value.trim(), pw=$('admpw').value;
   if(!em||!pw||loginBusy||!$('admbody').hidden||(silent&&pw===lastBad)) return;
   loginBusy=true; if(!silent) ldStart('Signing in\u2026');
-  sb.auth.signInWithPassword({email:em,password:pw}).then(function(r){
-    if(r.error){ loginBusy=false; if(!silent) ldEnd(); lastBad=pw; if(!silent) amsg('Wrong email or password.'); return; }
-    return getAll().then(function(j){
-      loginBusy=false; if(!silent) ldEnd();
-      amsg(''); $('aem').value=j.toEmail||''; $('snin').value=document.querySelector('.sn').textContent.replace(/\u00a0/g,' ');
-      $('admlogin').hidden=true; $('admbody').hidden=false; adm.classList.add('full'); $('admx').textContent='Log out';
-      drawAdmin(j.clients); drawAdminReviews(j.reviews||[]);
-    });
-  }).catch(function(){ loginBusy=false; if(!silent) ldEnd(); if(!silent) amsg('Could not connect.'); });
+  try{
+    await signInWithEmailAndPassword(auth, em, pw);
+    const j=await getAll();
+    loginBusy=false; if(!silent) ldEnd();
+    amsg('');
+    $('aem').value=j.toEmail||'';
+    $('snin').value=document.querySelector('.sn').textContent.replace(/\u00a0/g,' ');
+    $('admlogin').hidden=true; $('admbody').hidden=false; adm.classList.add('full'); $('admx').textContent='Log out';
+    drawAdmin(j.clients); drawAdminReviews(j.reviews||[]);
+  }catch(e){
+    loginBusy=false; if(!silent) ldEnd();
+    lastBad=pw;
+    if(!silent) amsg(e.code==='auth/network-request-failed' ? 'Could not connect.' : 'Wrong email or password.');
+  }
 }
 $('admlogin').onsubmit=function(e){ e.preventDefault(); doLogin(false); };
 $('admpw').addEventListener('input',function(){ amsg(''); });
 $('admem').addEventListener('input',function(){ amsg(''); });
-$('admadd').onsubmit=function(e){
-  e.preventDefault(); var n=$('cn').value.trim(), u=$('cu').value.trim();
+$('admadd').onsubmit=async function(e){
+  e.preventDefault(); const n=$('cn').value.trim(), u=$('cu').value.trim();
   if(!safeUrl(u)){ amsg('Link must start with https://'); return; }
-  api({action:'clients_add',name:n,url:u}).then(function(j){
-    if(j.ok){ drawAdmin(j.clients); renderClients(j.clients); e.target.reset(); amsg('Added.'); } else amsg('Could not add.');
-  });
+  const j=await api({action:'clients_add',name:n,url:u});
+  if(j.ok){ drawAdmin(j.clients); renderClients(j.clients); e.target.reset(); amsg('Added.'); } else amsg('Could not add.');
 };
 
-// Logo: JPG or PNG only, cropped to a perfect circle
+// Logo: JPG or PNG only, cropped to a circle
 $('lfile').onchange=function(){
-  var f=this.files[0]; if(!f) return;
+  const f=this.files[0]; if(!f) return;
   if(!/^image\/(png|jpeg)$/.test(f.type)){ amsg('Choose a JPG or PNG image only.'); this.value=''; return; }
-  var img=new Image(), u=URL.createObjectURL(f);
+  const img=new Image(), u=URL.createObjectURL(f);
   img.onload=function(){
-    var S=160, c=document.createElement('canvas'); c.width=c.height=S; var x=c.getContext('2d');
+    const S=160, c=document.createElement('canvas'); c.width=c.height=S; const x=c.getContext('2d');
     x.beginPath(); x.arc(S/2,S/2,S/2,0,Math.PI*2); x.closePath(); x.clip();
-    var k=Math.max(S/img.width,S/img.height), w=img.width*k, h=img.height*k;
+    const k=Math.max(S/img.width,S/img.height), w=img.width*k, h=img.height*k;
     x.drawImage(img,(S-w)/2,(S-h)/2,w,h);
     newLogo=c.toDataURL('image/webp',.9); if(newLogo.indexOf('image/webp')<0) newLogo=c.toDataURL('image/png');
-    var p=$('lprev'); p.src=newLogo; p.hidden=false; URL.revokeObjectURL(u); amsg('');
+    const p=$('lprev'); p.src=newLogo; p.hidden=false; URL.revokeObjectURL(u); amsg('');
   };
   img.onerror=function(){ amsg('Could not read this image.'); };
   img.src=u;
 };
-$('lsave').onclick=function(){
+$('lsave').onclick=async function(){
   if(!newLogo){ amsg('Choose a logo image first.'); return; }
-  api({action:'set_logo',logo:newLogo}).then(function(j){ if(j.ok){ setLogo(newLogo); amsg('Logo saved.'); } else amsg('Could not save logo.'); });
+  const j=await api({action:'set_logo',logo:newLogo});
+  if(j.ok){ setLogo(newLogo); amsg('Logo saved.'); } else amsg('Could not save logo.');
 };
-$('lclear').onclick=function(){
-  api({action:'clear_logo'}).then(function(j){ if(j.ok){ setLogo(''); newLogo=''; $('lprev').hidden=true; amsg('Default logo restored.'); } });
+$('lclear').onclick=async function(){
+  const j=await api({action:'clear_logo'});
+  if(j.ok){ setLogo(''); newLogo=''; $('lprev').hidden=true; amsg('Default logo restored.'); }
 };
-$('esave').onclick=function(){
-  var v=$('aem').value.trim();
-  api({action:'set_email',email:v}).then(function(j){ if(j.ok){ TO_EMAIL=v; amsg('Email saved. Messages will go there.'); } else amsg('Enter a valid email.'); });
+$('esave').onclick=async function(){
+  const v=$('aem').value.trim();
+  const j=await api({action:'set_email',email:v});
+  if(j.ok){ TO_EMAIL=v; amsg('Email saved. Messages will go there.'); } else amsg('Enter a valid email.');
 };
-$('snsave').onclick=function(){
-  var v=$('snin').value.trim();
+$('snsave').onclick=async function(){
+  const v=$('snin').value.trim();
   if(!v){ amsg('Enter a website name.'); return; }
-  api({action:'set_name',name:v}).then(function(j){ if(j.ok){ setName(j.siteName); amsg('Name saved.'); } else amsg('Could not save name.'); });
+  const j=await api({action:'set_name',name:v});
+  if(j.ok){ setName(j.siteName); amsg('Name saved.'); } else amsg('Could not save name.');
 };
 
 // Reviews (admin: edit / delete)
@@ -809,28 +858,28 @@ function reviewsChanged(j,m){
   if(j&&j.ok){ renderReviews(j.reviews); drawAdminReviews(j.reviews); amsg(m); } else amsg('Could not save. Check the fields.');
 }
 function drawAdminReviews(list){
-  var box=$('admrev'); box.innerHTML='';
+  const box=$('admrev'); box.innerHTML='';
   if(!list||!list.length){ box.appendChild(mk('p',null,'No reviews yet.')); return; }
   list.forEach(function(r){ box.appendChild(adminReviewRow(r)); });
 }
 function adminReviewRow(r){
-  var row=mk('div','rrow'), top=mk('div','rtop'), acts=mk('div','lrow');
+  const row=mk('div','rrow'), top=mk('div','rtop'), acts=mk('div','lrow');
   top.appendChild(mkStars(r.rating)); top.appendChild(mk('b',null,r.name)); top.appendChild(mk('small',null,fmtDate(r.date)));
-  var ed=mk('button','btn ghost','Edit'), del=mk('button','btn ghost','Delete'); ed.type=del.type='button';
+  const ed=mk('button','btn ghost','Edit'), del=mk('button','btn ghost','Delete'); ed.type=del.type='button';
   ed.onclick=function(){ row.replaceWith(adminReviewEditor(r)); };
-  del.onclick=function(){
+  del.onclick=async function(){
     if(!confirm('Delete this review by '+r.name+'?')) return;
-    api({action:'review_delete',id:r.id}).then(function(j){ reviewsChanged(j,'Review deleted.'); }).catch(function(){ amsg('Could not connect.'); });
+    reviewsChanged(await api({action:'review_delete',id:r.id}),'Review deleted.');
   };
   acts.appendChild(ed); acts.appendChild(del);
   row.appendChild(top); row.appendChild(mk('p',null,r.text)); row.appendChild(acts); return row;
 }
 function adminReviewEditor(r){
-  var row=mk('div','rrow'), n=mk('input'), st=mk('input'), t=mk('textarea'), acts=mk('div','lrow');
+  const row=mk('div','rrow'), n=mk('input'), st=mk('input'), t=mk('textarea'), acts=mk('div','lrow');
   n.value=r.name; n.maxLength=50; st.type='number'; st.min=1; st.max=5; st.value=r.rating; t.value=r.text; t.maxLength=500;
-  var sv=mk('button','btn','Save'), cn=mk('button','btn ghost','Cancel'); sv.type=cn.type='button';
-  sv.onclick=function(){
-    api({action:'review_edit',id:r.id,name:n.value,rating:st.value,text:t.value}).then(function(j){ reviewsChanged(j,'Review updated.'); }).catch(function(){ amsg('Could not connect.'); });
+  const sv=mk('button','btn','Save'), cn=mk('button','btn ghost','Cancel'); sv.type=cn.type='button';
+  sv.onclick=async function(){
+    reviewsChanged(await api({action:'review_edit',id:r.id,name:n.value,rating:st.value,text:t.value}),'Review updated.');
   };
   cn.onclick=function(){ row.replaceWith(adminReviewRow(r)); };
   acts.appendChild(sv); acts.appendChild(cn);
@@ -840,14 +889,14 @@ function adminReviewEditor(r){
 
 // ---- Hero headline: "0 to 100" counts up
 (function(){
-  var g=document.querySelector('.hero h1 .grad');
+  const g=document.querySelector('.hero h1 .grad');
   if(!g||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
-  var full=g.textContent, ready=document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve();
+  const full=g.textContent, ready=document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve();
   function run(){
     g.style.width=''; g.textContent=full; g.style.width=g.offsetWidth+'px'; g.textContent='0 to 0.';
-    var t0=performance.now(), D=2200;
+    const t0=performance.now(), D=2200;
     (function f(t){
-      var p=Math.min(1,((t||t0)-t0)/D), e=1-Math.pow(1-p,3);
+      const p=Math.min(1,((t||t0)-t0)/D), e=1-Math.pow(1-p,3);
       g.textContent='0 to '+Math.round(100*e)+'.';
       if(p<1) requestAnimationFrame(f); else { g.textContent=full; g.style.width=''; setTimeout(run,2800); }
     })(t0);
@@ -855,20 +904,21 @@ function adminReviewEditor(r){
   ready.then(function(){ setTimeout(run,500); });
 })();
 
-// ---- Animated roadmap (idea to live): steps light up one by one, then loop
+// ---- Animated roadmap
 (function(){
-  var items=[].slice.call(document.querySelectorAll('.steps li')), st=$('pstat'), stt=$('pst'), i=-1;
+  const items=[].slice.call(document.querySelectorAll('.steps li')), st=$('pstat'), stt=$('pst');
+  let i=-1;
   if(!items.length||!st) return;
-  var bs=items.map(function(li){ return li.querySelector('b'); });
-  var orig=bs.map(function(b){ return b.textContent; });
-  var pcts=orig.map(function(t){ return parseInt(t,10)||0; });
+  const bs=items.map(function(li){ return li.querySelector('b'); });
+  const orig=bs.map(function(b){ return b.textContent; });
+  const pcts=orig.map(function(t){ return parseInt(t,10)||0; });
   function setLive(on){ st.classList.toggle('live',on); stt.textContent=on?'Live':'Building'; }
   if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){
     items.forEach(function(li){ li.classList.add('done'); }); setLive(true); return;
   }
   function count(b,to){
-    var t0=performance.now();
-    (function f(t){ var p=Math.min(1,((t||t0)-t0)/800); b.textContent=Math.round(to*p)+'%'; if(p<1) requestAnimationFrame(f); })(t0);
+    const t0=performance.now();
+    (function f(t){ const p=Math.min(1,((t||t0)-t0)/800); b.textContent=Math.round(to*p)+'%'; if(p<1) requestAnimationFrame(f); })(t0);
   }
   function tick(){
     i++;
@@ -887,7 +937,7 @@ function adminReviewEditor(r){
   setTimeout(tick,700);
 })();
 
-// ---- Text boxes grow by themselves (no dragging)
+// ---- Text boxes grow by themselves
 function autoGrow(t){ if(!t.scrollHeight) return; t.style.height='auto'; t.style.height=(t.scrollHeight+2)+'px'; }
 function growAll(){ [].forEach.call(document.querySelectorAll('textarea'),autoGrow); }
 document.addEventListener('input',function(e){ if(e.target.tagName==='TEXTAREA') autoGrow(e.target); });
