@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pritam Digital Solution – Websites from 0 to 100</title>
+<link rel="icon" id="fav" href="favicon.png">
+<script>(function(){var t=new Image();t.onerror=function(){document.getElementById('fav').href='favicon.jpg'};t.src='favicon.png'})()</script>
 <meta name="description" content="Pritam Digital Solution builds complete websites from idea to launch: design, server, domain, SEO and support.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -385,6 +387,7 @@ html .hero .cta .btn:hover,html .hero .cta .btn:focus-visible{transform:translat
 html .btn#rsend,html .btn#send,html .btn#rsend:hover,html .btn#send:hover{position:relative;border:0;border-radius:999px;background:transparent;color:var(--accent);font-weight:600}
 html .btn#rsend::before,html .btn#send::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:2.5px;pointer-events:none;background:conic-gradient(from var(--ang),transparent,var(--accent) 45%,transparent 75%),linear-gradient(color-mix(in srgb,var(--accent) 30%,transparent),color-mix(in srgb,var(--accent) 30%,transparent));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:ringturn 6s linear infinite}
 @media(prefers-reduced-motion:reduce){html .btn#rsend::before,html .btn#send::before{animation:none}}
+img.logo[hidden]{display:none!important}
 </style>
 <script>
 // Tries photoN.jpg, then .jpeg, then .png; hides the box if none exists
@@ -400,11 +403,13 @@ function nextPhoto(img){
 <header>
  <div class="wrap bar">
   <a href="#top" class="brand" aria-label="Pritam Digital Solution">
-   <span class="lring"><svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#60a5fa"/><stop offset="1" stop-color="#1d4ed8"/></linearGradient></defs><circle cx="20" cy="20" r="20" fill="url(#lg)"/><path fill="#ffffff" fill-rule="evenodd" d="M13 10h9a6.2 6.2 0 0 1 0 12.4h-4.3V30H13zM17.7 14.4v3.7h3.9a1.85 1.85 0 0 0 0-3.7z"/></svg></span>
+   <span class="lring"><svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#60a5fa"/><stop offset="1" stop-color="#1d4ed8"/></linearGradient></defs><circle cx="20" cy="20" r="20" fill="url(#lg)"/><path fill="#ffffff" fill-rule="evenodd" d="M13 10h9a6.2 6.2 0 0 1 0 12.4h-4.3V30H13zM17.7 14.4v3.7h3.9a1.85 1.85 0 0 0 0-3.7z"/></svg><img class="logo" alt="" hidden></span>
    <span class="sn">Pritam Digital Solution</span>
   </a>
  </div>
 </header>
+<script>(function(){var i=document.querySelector('.lring img'),v=document.querySelector('.lring svg'),f=['logo.png','logo.jpg'],n=0;
+i.onload=function(){i.hidden=false;v.style.display='none'};i.onerror=function(){if(++n<f.length)i.src=f[n]};i.src=f[0]})()</script>
 
 <main id="top">
 <div class="wrap">
@@ -486,18 +491,13 @@ function nextPhoto(img){
   <div class="who"><b>Admin</b><button type="button" class="link" id="admx">Close</button></div>
   <form id="admlogin"><label>Email<input id="admem" type="email" autocomplete="username"></label><label>Password<input id="admpw" type="password" autocomplete="current-password"></label><button class="btn ghost" type="submit" id="admgo">Login</button><button class="btn ghost" type="button" id="admgoogle">Sign in with Google</button></form>
   <div id="admbody" hidden>
-   <div class="asec"><b>1. Website name</b><input id="snin" maxlength="60" placeholder="Website name"><button type="button" class="btn" id="snsave">Save name</button></div>
-   <div class="asec"><b>2. Logo (JPG or PNG, shown round)</b>
-    <div class="lrow"><img id="lprev" alt="" hidden><input id="lfile" type="file" accept="image/png,image/jpeg"></div>
-    <div class="lrow"><button type="button" class="btn" id="lsave">Save logo</button><button type="button" class="btn ghost" id="lclear">Use default</button></div>
-   </div>
-   <div class="asec"><b>3. Email that receives messages</b>
+   <div class="asec"><b>1. Email that receives messages</b>
     <input id="aem" type="email" placeholder="you@gmail.com"><button type="button" class="btn" id="esave">Save email</button>
    </div>
-   <div class="asec"><b>4. Happy clients / My projects</b>
+   <div class="asec"><b>2. Happy clients / My projects</b>
    <form id="admadd"><label>Name (client or project)<input id="cn" required></label><label>Website link<input id="cu" type="url" placeholder="https://" required></label><button class="btn" type="submit">Add client</button></form>
    <div id="admlist"></div></div>
-   <div class="asec wide"><b>5. Reviews</b><div id="admrev"></div></div>
+   <div class="asec wide"><b>3. Reviews</b><div id="admrev"></div></div>
   </div>
   <p id="admmsg" class="step"></p>
  </div>
@@ -707,19 +707,6 @@ $('form').addEventListener('submit', function(e){
 
 // ---- Texts, name, logo
 function applyTexts(m){ Object.keys(m||{}).forEach(function(k){ const e=document.querySelector('[data-edit="'+k+'"]'); if(e&&typeof m[k]==='string'&&m[k].trim()) e.textContent=m[k]; }); }
-function setName(n){
-  document.querySelectorAll('.sn').forEach(function(e){ e.textContent=n; });
-  document.title=n+' – Websites from 0 to 100';
-  if(window.circusName) window.circusName();
-}
-const defLogo=document.querySelector('.brand .logo').cloneNode(true);
-let newLogo='';
-function setLogo(src){
-  const cur=document.querySelector('.brand .logo'); let el;
-  if(src && /^data:image\//.test(src)){ el=document.createElement('img'); el.className='logo'; el.alt=''; el.src=src; } else { el=defLogo.cloneNode(true); }
-  cur.replaceWith(el);
-}
-
 // ---- Clients
 function renderClients(list){
   const sec=$('clients'), box=$('cl'); box.innerHTML='';
@@ -738,7 +725,7 @@ async function loadAll(){
   $('topbar').classList.add('on'); $('rload').hidden=false;
   const j=await getAll();
   if(j.ok){
-    renderClients(j.clients||[]); setLogo(j.logo||''); if(j.siteName) setName(j.siteName);
+    renderClients(j.clients||[]);
     if(j.texts) applyTexts(j.texts); if(j.toEmail) TO_EMAIL=j.toEmail; renderReviews(j.reviews||[]);
   }
   $('topbar').classList.remove('on'); $('rload').hidden=true;
@@ -809,7 +796,6 @@ async function openPanel(){
   if(!adm.open){ await signOut(auth); return false; }
   amsg('');
   $('aem').value=j.toEmail||'';
-  $('snin').value=document.querySelector('.sn').textContent.replace(/\u00a0/g,' ');
   $('admlogin').hidden=true; $('admbody').hidden=false; adm.classList.add('full'); $('admx').textContent='Log out';
   drawAdmin(j.clients); drawAdminReviews(j.reviews||[]);
   return true;
@@ -856,41 +842,10 @@ $('admadd').onsubmit=async function(e){
   if(j.ok){ drawAdmin(j.clients); renderClients(j.clients); e.target.reset(); amsg('Added.'); } else amsg('Could not add.');
 };
 
-// Logo: JPG or PNG only, cropped to a circle
-$('lfile').onchange=function(){
-  const f=this.files[0]; if(!f) return;
-  if(!/^image\/(png|jpeg)$/.test(f.type)){ amsg('Choose a JPG or PNG image only.'); this.value=''; return; }
-  const img=new Image(), u=URL.createObjectURL(f);
-  img.onload=function(){
-    const S=160, c=document.createElement('canvas'); c.width=c.height=S; const x=c.getContext('2d');
-    x.beginPath(); x.arc(S/2,S/2,S/2,0,Math.PI*2); x.closePath(); x.clip();
-    const k=Math.max(S/img.width,S/img.height), w=img.width*k, h=img.height*k;
-    x.drawImage(img,(S-w)/2,(S-h)/2,w,h);
-    newLogo=c.toDataURL('image/webp',.9); if(newLogo.indexOf('image/webp')<0) newLogo=c.toDataURL('image/png');
-    const p=$('lprev'); p.src=newLogo; p.hidden=false; URL.revokeObjectURL(u); amsg('');
-  };
-  img.onerror=function(){ amsg('Could not read this image.'); };
-  img.src=u;
-};
-$('lsave').onclick=async function(){
-  if(!newLogo){ amsg('Choose a logo image first.'); return; }
-  const j=await api({action:'set_logo',logo:newLogo});
-  if(j.ok){ setLogo(newLogo); amsg('Logo saved.'); } else amsg('Could not save logo.');
-};
-$('lclear').onclick=async function(){
-  const j=await api({action:'clear_logo'});
-  if(j.ok){ setLogo(''); newLogo=''; $('lprev').hidden=true; amsg('Default logo restored.'); }
-};
 $('esave').onclick=async function(){
   const v=$('aem').value.trim();
   const j=await api({action:'set_email',email:v});
   if(j.ok){ TO_EMAIL=v; amsg('Email saved. Messages will go there.'); } else amsg('Enter a valid email.');
-};
-$('snsave').onclick=async function(){
-  const v=$('snin').value.trim();
-  if(!v){ amsg('Enter a website name.'); return; }
-  const j=await api({action:'set_name',name:v});
-  if(j.ok){ setName(j.siteName); amsg('Name saved.'); } else amsg('Could not save name.');
 };
 
 // Reviews (admin: edit / delete)
